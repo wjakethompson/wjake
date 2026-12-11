@@ -51,12 +51,12 @@
       gt::extract_body(tbl1)
     Output
       # A tibble: 4 x 1
-        x       
-        <chr>   
-      1  &lt;0.1
-      2      0.1
-      3 &gt;99.9
-      4 &gt;99.9
+        x    
+        <chr>
+      1  <0.1
+      2   0.1
+      3 >99.9
+      4 >99.9
 
 ---
 
@@ -77,12 +77,12 @@
       gt::extract_body(tbl1)
     Output
       # A tibble: 4 x 1
-        r        
-        <chr>    
-      1 &lt;−.999
-      2 &lt;−.999
-      3  &gt;.999
-      4  &gt;.999
+        r     
+        <chr> 
+      1 <−.999
+      2 <−.999
+      3  >.999
+      4  >.999
 
 ---
 
@@ -90,12 +90,12 @@
       gt::extract_body(tbl2)
     Output
       # A tibble: 4 x 1
-        r       
-        <chr>   
-      1 &lt;−.99
-      2 &lt;−.99
-      3  &gt;.99
-      4  &gt;.99
+        r    
+        <chr>
+      1 <−.99
+      2 <−.99
+      3  >.99
+      4  >.99
 
 # gt_theme_apa() can skip extreme substitution
 
@@ -114,11 +114,11 @@
       gt::extract_body(tbl)
     Output
       # A tibble: 3 x 4
-        `::group_id::` int_col dbl_col  corr_col
-        <chr>          <chr>   <chr>    <chr>   
-      1 A              1            1.5 .123    
-      2 A              2           20.0 .456    
-      3 B              3       &gt;99.9 .789    
+        `::group_id::` int_col dbl_col corr_col
+        <chr>          <chr>   <chr>   <chr>   
+      1 A              1         1.5   .123    
+      2 A              2        20.0   .456    
+      3 B              3       >99.9   .789    
 
 # gt_theme_report() formats integers with 0 decimals
 
@@ -173,12 +173,12 @@
       gt::extract_body(tbl1)
     Output
       # A tibble: 4 x 1
-        x       
-        <chr>   
-      1  &lt;0.1
-      2      0.1
-      3 &gt;99.9
-      4 &gt;99.9
+        x    
+        <chr>
+      1  <0.1
+      2   0.1
+      3 >99.9
+      4 >99.9
 
 ---
 
@@ -199,12 +199,12 @@
       gt::extract_body(tbl1)
     Output
       # A tibble: 4 x 1
-        r        
-        <chr>    
-      1 &lt;−.999
-      2 &lt;−.999
-      3  &gt;.999
-      4  &gt;.999
+        r     
+        <chr> 
+      1 <−.999
+      2 <−.999
+      3  >.999
+      4  >.999
 
 ---
 
@@ -212,12 +212,12 @@
       gt::extract_body(tbl2)
     Output
       # A tibble: 4 x 1
-        r       
-        <chr>   
-      1 &lt;−.99
-      2 &lt;−.99
-      3  &gt;.99
-      4  &gt;.99
+        r    
+        <chr>
+      1 <−.99
+      2 <−.99
+      3  >.99
+      4  >.99
 
 # gt_theme_report() can skip extreme substitution
 
@@ -236,9 +236,9 @@
       gt::extract_body(tbl)
     Output
       # A tibble: 3 x 4
-        `::group_id::` int_col dbl_col  corr_col
-        <chr>          <chr>   <chr>    <chr>   
-      1 A              1            1.5 .123    
-      2 A              2           20.0 .456    
-      3 B              3       &gt;99.9 .789    
+        `::group_id::` int_col dbl_col corr_col
+        <chr>          <chr>   <chr>   <chr>   
+      1 A              1         1.5   .123    
+      2 A              2        20.0   .456    
+      3 B              3       >99.9   .789    
 
