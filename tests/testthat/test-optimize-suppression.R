@@ -99,3 +99,37 @@ test_that("count_col distinguishes custom counts from unrelated n columns", {
   expect_equal(result$released_groups$n, 2)
   expect_identical(result$recode$n, individuals$n)
 })
+
+test_that("suppression rejects invalid grouping variables", {
+  groups <- data.frame(region = "North", n = 10)
+
+  expect_snapshot(optimize_suppression(groups, c(region = 0)), error = TRUE)
+  expect_snapshot(optimize_suppression(groups, c(program = 1)), error = TRUE)
+
+  groups$region <- list("North")
+  expect_snapshot(optimize_suppression(groups, c(region = 1)), error = TRUE)
+})
+
+test_that("suppression rejects invalid grouped counts", {
+  groups <- data.frame(region = "North", n = 10)
+  weights <- c(region = 1)
+
+  expect_snapshot(
+    optimize_suppression(groups, weights, count_col = "missing"),
+    error = TRUE
+  )
+  expect_snapshot(
+    optimize_suppression(transform(groups, n = 10.5), weights),
+    error = TRUE
+  )
+  expect_snapshot(
+    optimize_suppression(rbind(groups, groups), weights),
+    error = TRUE
+  )
+})
+
+test_that("suppression rejects an unattainable minimum group size", {
+  groups <- data.frame(region = c("North", "South"), n = c(3, 6))
+
+  expect_snapshot(optimize_suppression(groups, c(region = 1)), error = TRUE)
+})
