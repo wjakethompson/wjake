@@ -127,6 +127,8 @@ By contributing to this project, you agree to abide by its terms.
   : Create an announcement adjective
 - [`code_heading()`](https://wjake.wjakethompson.com/dev/reference/code_heading.md)
   : Create heading dividers
+- [`optimize_suppression()`](https://wjake.wjakethompson.com/dev/reference/optimize_suppression.md)
+  : Minimize suppression to meet a minimum group size
 - [`write_pkg_bib()`](https://wjake.wjakethompson.com/dev/reference/write_pkg_bib.md)
   : Write a bibliography for R packages
 
