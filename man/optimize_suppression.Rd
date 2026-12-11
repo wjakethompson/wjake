@@ -4,14 +4,18 @@
 \alias{optimize_suppression}
 \title{Minimize suppression to meet a minimum group size}
 \usage{
-optimize_suppression(groups, weights, k = 10L)
+optimize_suppression(
+  groups,
+  weights,
+  k = 10L,
+  count_col = if ("n" \%in\% names(groups)) "n" else NULL
+)
 }
 \arguments{
-\item{groups}{A data frame with one row per original combination of the
-variables named in \code{weights} and a column \code{n} containing positive whole
-numbers of individuals. Include all observed combinations, including
-groups that already meet the minimum size. Grouping columns must be
-atomic vectors that support missing values.}
+\item{groups}{A data frame with one row per individual or one row per
+original combination of the variables named in \code{weights}. Include all
+observed combinations, including groups that already meet the minimum
+size. Grouping columns must be atomic vectors that support missing values.}
 
 \item{weights}{A named numeric vector of positive suppression costs, one
 for each variable used to define groups. Use equal weights to minimize
@@ -19,12 +23,19 @@ the number of values suppressed, or larger weights for variables you want
 to prioritize retaining.}
 
 \item{k}{A positive whole number giving the minimum released group size.}
+
+\item{count_col}{The name of the count column for grouped input. Counts
+must be positive whole numbers. By default, a column named \code{n} is used
+if present. Set \code{count_col = NULL} to treat each row as one individual
+when the input has an unrelated column named \code{n}.}
 }
 \value{
 A list with three components:
 \itemize{
-\item \code{recode}: A data frame with the original rows and a \verb{_release} column
-for each variable in \code{weights}, in the same row order as \code{groups}.
+\item \code{recode}: A data frame in the original row order. For individual input,
+the variables named in \code{weights} contain the released values. For grouped
+input, the original columns are kept and a \verb{_release} column is added
+for each variable in \code{weights}.
 \item \code{released_groups}: A data frame with one row per released combination
 and its count in \code{n}.
 \item \code{loss}: The total weighted cost of the suppressed values.
@@ -51,4 +62,12 @@ groups <- data.frame(
 )
 result <- optimize_suppression(groups, c(region = 1, program = 1))
 result$released_groups
+
+individuals <- groups[
+  rep(seq_len(nrow(groups)), groups$n),
+  c("region", "program")
+]
+individuals$id <- seq_len(nrow(individuals))
+result <- optimize_suppression(individuals, c(region = 1, program = 1))
+head(result$recode)
 }

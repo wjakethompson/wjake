@@ -3,16 +3,19 @@
 #' Replace selected values with `NA` so that every released combination has at
 #' least `k` individuals. Each original group is recoded as a unit.
 #'
-#' @param groups A data frame with one row per original combination of the
-#'   variables named in `weights` and a column `n` containing positive whole
-#'   numbers of individuals. Include all observed combinations, including
-#'   groups that already meet the minimum size. Grouping columns must be
-#'   atomic vectors that support missing values.
+#' @param groups A data frame with one row per individual or one row per
+#'   original combination of the variables named in `weights`. Include all
+#'   observed combinations, including groups that already meet the minimum
+#'   size. Grouping columns must be atomic vectors that support missing values.
 #' @param weights A named numeric vector of positive suppression costs, one
 #'   for each variable used to define groups. Use equal weights to minimize
 #'   the number of values suppressed, or larger weights for variables you want
 #'   to prioritize retaining.
 #' @param k A positive whole number giving the minimum released group size.
+#' @param count_col The name of the count column for grouped input. Counts
+#'   must be positive whole numbers. By default, a column named `n` is used
+#'   if present. Set `count_col = NULL` to treat each row as one individual
+#'   when the input has an unrelated column named `n`.
 #'
 #' @details
 #' The solver considers up to `2^p` possible suppression patterns per original
@@ -24,8 +27,10 @@
 #' the same minimum cost.
 #'
 #' @return A list with three components:
-#'   - `recode`: A data frame with the original rows and a `_release` column
-#'     for each variable in `weights`, in the same row order as `groups`.
+#'   - `recode`: A data frame in the original row order. For individual input,
+#'     the variables named in `weights` contain the released values. For grouped
+#'     input, the original columns are kept and a `_release` column is added
+#'     for each variable in `weights`.
 #'   - `released_groups`: A data frame with one row per released combination
 #'     and its count in `n`.
 #'   - `loss`: The total weighted cost of the suppressed values.
@@ -39,50 +44,46 @@
 #' )
 #' result <- optimize_suppression(groups, c(region = 1, program = 1))
 #' result$released_groups
-optimize_suppression <- function(groups, weights, k = 10L) {
+#'
+#' individuals <- groups[
+#'   rep(seq_len(nrow(groups)), groups$n),
+#'   c("region", "program")
+#' ]
+#' individuals$id <- seq_len(nrow(individuals))
+#' result <- optimize_suppression(individuals, c(region = 1, program = 1))
+#' head(result$recode)
+optimize_suppression <- function(
+  groups,
+  weights,
+  k = 10L,
+  count_col = if ("n" %in% names(groups)) "n" else NULL
+) {
+  check_data_frame(groups)
+  check_number_whole(k, min = 1)
+  check_string(count_col, allow_null = TRUE)
+
   fields <- names(weights)
   if (
     !is.numeric(weights) ||
       !is.null(dim(weights)) ||
-      is.null(fields) ||
       length(weights) == 0L ||
-      anyNA(fields) ||
-      any(!nzchar(fields)) ||
+      !is_named(weights) ||
       anyDuplicated(fields) ||
       any(!is.finite(weights) | weights <= 0)
   ) {
     cli::cli_abort("{.arg weights} must be a named vector of positive costs.")
   }
   if (
-    !is.numeric(k) || length(k) != 1L || !is.finite(k) || k < 1 || k != floor(k)
-  ) {
-    cli::cli_abort("{.arg k} must be a positive whole number.")
-  }
-  if (
-    !is.data.frame(groups) ||
-      anyDuplicated(names(groups)) ||
+    anyDuplicated(names(groups)) ||
       "n" %in% fields ||
-      !all(c("n", fields) %in% names(groups))
+      !all(fields %in% names(groups))
   ) {
     cli::cli_abort(
-      "{.arg groups} must have uniquely named columns for {.var n} and each
-      variable in {.arg weights}."
+      "{.arg groups} must have uniquely named columns for the variables in
+      {.arg weights}, and {.var n} is reserved for counts."
     )
   }
   groups <- as.data.frame(groups)
-  counts <- groups[["n"]]
-  if (
-    !is.numeric(counts) ||
-      !is.null(dim(counts)) ||
-      any(!is.finite(counts) | counts < 1 | counts != floor(counts))
-  ) {
-    cli::cli_abort("{.var n} must contain positive whole numbers.")
-  }
-  counts <- as.double(counts)
-  if (sum(counts) < k) {
-    cli::cli_abort("{.arg groups} must contain at least {k} individuals.")
-  }
-
   demographics <- groups[fields]
   valid_columns <- vapply(
     demographics,
@@ -95,17 +96,44 @@ optimize_suppression <- function(groups, weights, k = 10L) {
       missing values."
     )
   }
-  if (anyDuplicated(demographics)) {
-    cli::cli_abort(
-      "{.arg groups} must have one row per combination of the variables in
-      {.arg weights}."
+  if (is.null(count_col)) {
+    row_groups <- dplyr::group_indices(
+      dplyr::group_by(demographics, dplyr::across(dplyr::all_of(fields)))
     )
+    first <- !duplicated(row_groups)
+    counts <- as.double(tabulate(row_groups))[row_groups[first]]
+    row_groups <- match(row_groups, row_groups[first])
+    demographics <- demographics[first, , drop = FALSE]
+  } else {
+    if (!count_col %in% names(groups) || count_col %in% fields) {
+      cli::cli_abort(
+        "{.arg count_col} must name a column outside the grouping variables."
+      )
+    }
+    counts <- groups[[count_col]]
+    if (
+      !is.numeric(counts) ||
+        !is.null(dim(counts)) ||
+        any(!is.finite(counts) | counts < 1 | counts != floor(counts))
+    ) {
+      cli::cli_abort("{.var {count_col}} must contain positive whole numbers.")
+    }
+    counts <- as.double(counts)
+    if (anyDuplicated(demographics)) {
+      cli::cli_abort(
+        "{.arg groups} must have one row per combination of the variables in
+        {.arg weights} when a count column is supplied."
+      )
+    }
+    release_fields <- paste0(fields, "_release")
+    if (any(release_fields %in% names(groups))) {
+      cli::cli_abort(
+        "Columns in {.arg groups} must leave the generated release names available."
+      )
+    }
   }
-  release_fields <- paste0(fields, "_release")
-  if (any(release_fields %in% names(groups))) {
-    cli::cli_abort(
-      "Columns in {.arg groups} must leave the generated release names available."
-    )
+  if (sum(counts) < k) {
+    cli::cli_abort("{.arg groups} must contain at least {k} individuals.")
   }
 
   masks <- as.matrix(expand.grid(rep(list(c(FALSE, TRUE)), length(fields))))
@@ -119,7 +147,8 @@ optimize_suppression <- function(groups, weights, k = 10L) {
   target <- dplyr::group_indices(
     dplyr::group_by(patterns, dplyr::across(dplyr::all_of(fields)))
   )
-  source <- rep(seq_len(nrow(groups)), times = nrow(masks))
+  n_sources <- nrow(demographics)
+  source <- rep(seq_len(n_sources), times = nrow(masks))
   known <- !is.na(demographics)
   loss <- as.vector(known %*% (weights * t(masks))) * counts
 
@@ -135,7 +164,6 @@ optimize_suppression <- function(groups, weights, k = 10L) {
 
   # Each original group is assigned once. An assignment requires an open
   # target, and each open target must receive at least k individuals.
-  n_sources <- nrow(groups)
   n_targets <- length(target_ids)
   n_assignments <- length(candidates)
   assignment_cols <- seq_len(n_assignments)
@@ -184,7 +212,11 @@ optimize_suppression <- function(groups, weights, k = 10L) {
     cli::cli_abort("The solver returned an invalid assignment.")
   }
 
-  groups[release_fields] <- patterns[chosen, , drop = FALSE]
+  if (is.null(count_col)) {
+    groups[fields] <- patterns[chosen[row_groups], , drop = FALSE]
+  } else {
+    groups[release_fields] <- patterns[chosen, , drop = FALSE]
+  }
   rownames(released_groups) <- NULL
   list(
     recode = groups,

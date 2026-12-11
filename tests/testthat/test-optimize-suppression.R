@@ -46,3 +46,50 @@ test_that("existing missing values can share a release pattern at zero cost", {
     data.frame(region = NA_character_, n = 5)
   )
 })
+
+test_that("individuals retain their rows and receive the recoded group values", {
+  individuals <- data.frame(
+    id = c("a", "b", "c", "d", "e", "f"),
+    region = c("North", "South", "North", "South", "South", "North"),
+    program = factor(c("A", NA, "B", NA, NA, "B")),
+    score = c(3, 1, 4, 1, 5, 9)
+  )
+  weights <- c(region = 1, program = 1)
+  result <- optimize_suppression(individuals, weights, k = 3)
+  grouped <- dplyr::count(individuals, region, program)
+  grouped_result <- optimize_suppression(grouped, weights, k = 3)
+
+  expect_identical(names(result$recode), names(individuals))
+  expect_identical(
+    result$recode[c("id", "region", "score")],
+    individuals[c("id", "region", "score")]
+  )
+  expect_identical(
+    result$recode$program,
+    factor(rep(NA, 6), levels = c("A", "B"))
+  )
+  expect_identical(result$released_groups, grouped_result$released_groups)
+  expect_equal(result$loss, grouped_result$loss)
+})
+
+test_that("count_col distinguishes custom counts from unrelated n columns", {
+  groups <- data.frame(region = c("North", "South"), frequency = c(1, 3))
+  counted <- optimize_suppression(
+    groups,
+    c(region = 1),
+    count_col = "frequency",
+    k = 4
+  )
+  expect_equal(counted$released_groups$n, 4)
+  expect_equal(counted$loss, 4)
+
+  individuals <- data.frame(region = c("North", "South"), n = c(20, 40))
+  result <- optimize_suppression(
+    individuals,
+    c(region = 1),
+    count_col = NULL,
+    k = 2
+  )
+  expect_equal(result$released_groups$n, 2)
+  expect_identical(result$recode$n, individuals$n)
+})
