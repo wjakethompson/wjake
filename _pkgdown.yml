@@ -27,6 +27,7 @@ reference:
   contents:
   - announce
   - code_heading
+  - optimize_suppression
   - write_pkg_bib
 
 - title: internal
