@@ -32,10 +32,9 @@ when the input has an unrelated column named \code{n}.}
 \value{
 A list with three components:
 \itemize{
-\item \code{recode}: A data frame in the original row order. For individual input,
-the variables named in \code{weights} contain the released values. For grouped
-input, the original columns are kept and a \verb{_release} column is added
-for each variable in \code{weights}.
+\item \code{recode}: A data frame with the original rows and columns, with the
+variables named in \code{weights} replaced by their released values. For
+grouped input, multiple rows can share the same released combination.
 \item \code{released_groups}: A data frame with one row per released combination
 and its count in \code{n}.
 \item \code{loss}: The total weighted cost of the suppressed values.
@@ -61,6 +60,7 @@ groups <- data.frame(
   n = c(4, 6, 20)
 )
 result <- optimize_suppression(groups, c(region = 1, program = 1))
+result$recode
 result$released_groups
 
 individuals <- groups[

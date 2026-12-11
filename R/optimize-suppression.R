@@ -27,10 +27,9 @@
 #' the same minimum cost.
 #'
 #' @return A list with three components:
-#'   - `recode`: A data frame in the original row order. For individual input,
-#'     the variables named in `weights` contain the released values. For grouped
-#'     input, the original columns are kept and a `_release` column is added
-#'     for each variable in `weights`.
+#'   - `recode`: A data frame with the original rows and columns, with the
+#'     variables named in `weights` replaced by their released values. For
+#'     grouped input, multiple rows can share the same released combination.
 #'   - `released_groups`: A data frame with one row per released combination
 #'     and its count in `n`.
 #'   - `loss`: The total weighted cost of the suppressed values.
@@ -43,6 +42,7 @@
 #'   n = c(4, 6, 20)
 #' )
 #' result <- optimize_suppression(groups, c(region = 1, program = 1))
+#' result$recode
 #' result$released_groups
 #'
 #' individuals <- groups[
@@ -125,12 +125,7 @@ optimize_suppression <- function(
         {.arg weights} when a count column is supplied."
       )
     }
-    release_fields <- paste0(fields, "_release")
-    if (any(release_fields %in% names(groups))) {
-      cli::cli_abort(
-        "Columns in {.arg groups} must leave the generated release names available."
-      )
-    }
+    row_groups <- seq_len(nrow(groups))
   }
   if (sum(counts) < k) {
     cli::cli_abort("{.arg groups} must contain at least {k} individuals.")
@@ -212,11 +207,7 @@ optimize_suppression <- function(
     cli::cli_abort("The solver returned an invalid assignment.")
   }
 
-  if (is.null(count_col)) {
-    groups[fields] <- patterns[chosen[row_groups], , drop = FALSE]
-  } else {
-    groups[release_fields] <- patterns[chosen, , drop = FALSE]
-  }
+  groups[fields] <- patterns[chosen[row_groups], , drop = FALSE]
   rownames(released_groups) <- NULL
   list(
     recode = groups,

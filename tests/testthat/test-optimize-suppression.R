@@ -15,8 +15,10 @@ test_that("suppression can combine a small group with an eligible larger group",
       n = c(12, 30)
     )
   )
-  expect_identical(result$recode[names(groups)], groups)
-  expect_identical(result$recode$region_release, groups$region)
+  expect_identical(
+    result$recode,
+    transform(groups, program = factor(c(NA, NA, "A"), levels = c("A", "B")))
+  )
 })
 
 test_that("weights resolve competing merges", {
@@ -70,6 +72,10 @@ test_that("individuals retain their rows and receive the recoded group values", 
   )
   expect_identical(result$released_groups, grouped_result$released_groups)
   expect_equal(result$loss, grouped_result$loss)
+  expect_identical(
+    dplyr::count(result$recode, region, program),
+    dplyr::count(grouped_result$recode, region, program, wt = n)
+  )
 })
 
 test_that("count_col distinguishes custom counts from unrelated n columns", {
