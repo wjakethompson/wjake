@@ -5,7 +5,25 @@ https://wjakethompson.com. See
 [palette_wjake](https://wjake.wjakethompson.com/dev/reference/palette_wjake.md)
 for details.
 
+## Usage
+
+``` r
+scale_palette(
+  aesthetics,
+  palette,
+  order = seq_along(palette),
+  darken = 0,
+  alpha = NA,
+  ...
+)
+```
+
 ## Arguments
+
+- aesthetics:
+
+  The names of the aesthetics that this scale works with (e.g.,
+  `"colour"`, `"fill"`).
 
 - palette:
 
@@ -30,8 +48,8 @@ for details.
 - ...:
 
   common discrete scale parameters: `name`, `breaks`, `labels`,
-  `na.value`, `limits`, `guide`, and `aesthetics`. See
-  [discrete_scale](https://ggplot2.tidyverse.org/reference/discrete_scale.html)
+  `na.value`, `limits`, and `guide`. See
+  [`ggplot2::discrete_scale()`](https://ggplot2.tidyverse.org/reference/discrete_scale.html)
   for more details.
 
 ## Value
@@ -56,5 +74,4 @@ ggplot(penguins, aes(bill_len, fill = species)) +
   scale_fill_okabeito(order = c(1, 2, 5))
 #> Warning: Removed 2 rows containing non-finite outside the scale range
 #> (`stat_density()`).
-
 ```

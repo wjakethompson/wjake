@@ -33,7 +33,9 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="wjake-development-version">wjake (development version)<a class="anchor" aria-label="anchor" href="#wjake-development-version"></a></h2>
-<ul><li>Added <code><a href="../reference/optimize_suppression.html">optimize_suppression()</a></code> to minimize the loss of information from suppressing values to meet a minimum group size. It accepts either group counts or one row per individual.</li>
+<ul><li><p>Fixed CRAN check failures: tests that need the suggested <code>taylor</code> package are now skipped when it is not installed, and the <code><a href="../reference/scale_palette.html">scale_palette()</a></code> help page now includes a usage section.</p></li>
+<li><p>Added <code><a href="../reference/optimize_suppression.html">optimize_suppression()</a></code> to minimize the loss of information from suppressing values to meet a minimum group size. It accepts either group counts or one row per individual.</p></li>
+<li><p><code><a href="../reference/write_pkg_bib.html">write_pkg_bib()</a></code> now gives an informative error when a package in <code>pkg</code> is not installed, instead of failing with an obscure error about the <code>$</code> operator.</p></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.1" id="wjake-101">wjake 1.0.1<a class="anchor" aria-label="anchor" href="#wjake-101"></a></h2><p class="text-muted">CRAN release: 2026-06-09</p>

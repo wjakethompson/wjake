@@ -2,11 +2,21 @@
 
 ## wjake (development version)
 
+- Fixed CRAN check failures: tests that need the suggested `taylor`
+  package are now skipped when it is not installed, and the
+  [`scale_palette()`](https://wjake.wjakethompson.com/dev/reference/scale_palette.md)
+  help page now includes a usage section.
+
 - Added
   [`optimize_suppression()`](https://wjake.wjakethompson.com/dev/reference/optimize_suppression.md)
   to minimize the loss of information from suppressing values to meet a
   minimum group size. It accepts either group counts or one row per
   individual.
+
+- [`write_pkg_bib()`](https://wjake.wjakethompson.com/dev/reference/write_pkg_bib.md)
+  now gives an informative error when a package in `pkg` is not
+  installed, instead of failing with an obscure error about the `$`
+  operator.
 
 ## wjake 1.0.1
 
