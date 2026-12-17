@@ -10,13 +10,23 @@
 #' @examples
 #' write_pkg_bib(c("ggplot2", "gt"), file = tempfile(fileext = "bib"))
 write_pkg_bib <- function(pkg, file, update = FALSE) {
-  if (!file.exists(file)) {
-    file.create(file)
-  }
-
   # ensure package is installed
   if (update) {
     pak::pak(pkg, ask = FALSE)
+  }
+
+  pkg_names <- stringr::str_replace(pkg, "^.*/", "")
+  installed <- vapply(pkg_names, rlang::is_installed, logical(1))
+  if (!all(installed)) {
+    cli::cli_abort(c(
+      "All packages in {.arg pkg} must be installed.",
+      "x" = "Not installed: {.pkg {pkg_names[!installed]}}.",
+      "i" = "Install them first or use {.code update = TRUE}."
+    ))
+  }
+
+  if (!file.exists(file)) {
+    file.create(file)
   }
 
   lapply(pkg, cite_package) |>

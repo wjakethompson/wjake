@@ -3,6 +3,8 @@
 #' This is a qualitative scale using the color palette used for
 #' https://wjakethompson.com. See [palette_wjake] for details.
 #'
+#' @param aesthetics The names of the aesthetics that this scale works with
+#'   (e.g., `"colour"`, `"fill"`).
 #' @param palette A character vector of the color palette to use in the scale
 #'   (e.g., [palette_wjake], [palette_okabeito]).
 #' @param order Numeric vector listing the order in which the colors should be
@@ -12,8 +14,8 @@
 #' @param alpha Alpha transparency level of the color. Default is no
 #'   transparency.
 #' @param ... common discrete scale parameters: `name`, `breaks`, `labels`,
-#'   `na.value`, `limits`, `guide`, and `aesthetics`. See [discrete_scale] for
-#'   more details.
+#'   `na.value`, `limits`, and `guide`. See [ggplot2::discrete_scale()] for more
+#'   details.
 #'
 #' @return A `ScaleDiscrete` object that can be added to a [ggplot2::ggplot()].
 #' @export
@@ -27,8 +29,6 @@
 #' ggplot(penguins, aes(bill_len, fill = species)) +
 #'   geom_density(alpha = 0.7) +
 #'   scale_fill_okabeito(order = c(1, 2, 5))
-#'
-#' @usage NULL
 scale_palette <- function(
   aesthetics,
   palette,
