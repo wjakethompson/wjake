@@ -3,7 +3,20 @@
 \name{scale_palette}
 \alias{scale_palette}
 \title{Palette color scale}
+\usage{
+scale_palette(
+  aesthetics,
+  palette,
+  order = seq_along(palette),
+  darken = 0,
+  alpha = NA,
+  ...
+)
+}
 \arguments{
+\item{aesthetics}{The names of the aesthetics that this scale works with
+(e.g., \code{"colour"}, \code{"fill"}).}
+
 \item{palette}{A character vector of the color palette to use in the scale
 (e.g., \link{palette_wjake}, \link{palette_okabeito}).}
 
@@ -17,8 +30,8 @@ positive values) or lightened (for negative values).}
 transparency.}
 
 \item{...}{common discrete scale parameters: \code{name}, \code{breaks}, \code{labels},
-\code{na.value}, \code{limits}, \code{guide}, and \code{aesthetics}. See \link[ggplot2:discrete_scale]{discrete_scale} for
-more details.}
+\code{na.value}, \code{limits}, and \code{guide}. See \code{\link[ggplot2:discrete_scale]{ggplot2::discrete_scale()}} for more
+details.}
 }
 \value{
 A \code{ScaleDiscrete} object that can be added to a \code{\link[ggplot2:ggplot]{ggplot2::ggplot()}}.
@@ -37,5 +50,4 @@ ggplot(penguins, aes(x = bill_len, y = flipper_len, color = species)) +
 ggplot(penguins, aes(bill_len, fill = species)) +
   geom_density(alpha = 0.7) +
   scale_fill_okabeito(order = c(1, 2, 5))
-
 }
