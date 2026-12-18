@@ -1,5 +1,5 @@
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
+0 errors | 0 warnings | 0 notes
 
-* This is a patch release to address R CMD CHECK errors on CRAN.
+* This release fixes the current CRAN check problems: the r-devel test failures in `test-write-bib.R` and the missing `\usage` section in `scale_palette.Rd`.
